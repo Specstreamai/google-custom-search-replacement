@@ -1,0 +1,28 @@
+{
+  "nodes": [
+    {
+      "name": "SpecStream Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [0, 0],
+      "parameters": {
+        "url": "https://api.specstream.ai/v1/web-search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "q", "value": "={{ $json.query }}" },
+            { "name": "num", "value": "10" },
+            { "name": "speed", "value": "fast" }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{ $env.SPECSTREAM_API_KEY }}" }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {}
+}

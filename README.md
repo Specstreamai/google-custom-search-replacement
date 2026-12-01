@@ -1,48 +1,75 @@
-# Google Custom Search JSON API Replacement (Jan 1, 2027 Cutoff)
+# Google Custom Search JSON API replacement
 
-Drop-in `/customsearch/v1` and `/customsearch/v1/siterestrict` migration examples and parity benchmark suite for moving off Google Custom Search JSON API before its **January 1, 2027** shutdown.
+Google's Custom Search JSON API shuts down on January 1, 2027. This repository has drop-in code for each stack that moves it to SpecStream with one changed address, and the reply keeps Google's JSON, so the code that reads `items` runs as it is.
 
-- **Canonical migration report:** https://specstream.ai/blog/google-custom-search-json-api-retirement-2027-migration-benchmark
-- **Interactive converter:** https://specstream.ai/tools/google-cse-migrator
-- **Search benchmarks (#1 across 15 public web-search and extraction benchmarks):** https://specstream.ai/benchmarks
-- **Raw benchmark traces:** https://huggingface.co/datasets/SpecStreamAI/benchmark-results
+## Pricing
 
-## Why teams migrate with one base URL swap
-
-| Capability | Google Custom Search JSON API | SpecStream `/customsearch/v1` |
+| | Google Custom Search JSON API | SpecStream |
 | --- | --- | --- |
-| Status | Shuts down January 1, 2027 (closed to new users) | Live production, EU-sovereign Frankfurt infrastructure |
-| Price per 1,000 searches | $5.00 (after 100 free/day) | **$1.00** (fast drop-in tier; $5.00 default answer tier) |
-| Daily query cap | Hard 10,000 queries/day | **No daily cap** |
-| Programmable Search Engine (`cx`) | Required in Google Console | Accepted and echoed; **zero console config required** |
-| Parameter & JSON parity | Native | `q`, `num`, `start` (incl. `start=0`), `siteSearch`, `siteSearchFilter`, `exactTerms`, `excludeTerms`, `orTerms`, `hq`, `fileType`, `dateRestrict`, `lowRange`, `highRange`, `lr`, `hl`, `cr`, `gl`, `safe`, `sort=date`, `searchType=image` + image filters, `fields` partial response mask, `prettyPrint`, `pagemap`, `google.rpc.Code` errors |
-| Free starting credit | Closed to new accounts | **$2 free credit on sign-up** (2,000 drop-in searches, no card) |
+| Web search | $5 per 1,000 queries, after 100 free a day | $1 per 1,000 fast searches, 80% lower |
+| Page extracts | Not offered | $0.80 per 1,000 pages. A page with no text is not charged. |
+| Free to start | 100 queries a day | $2 of credit on sign-up, no card. That is 2,000 fast searches. |
 
-## Quick start (1-line host swap)
+- The fast tier is the `$1` price. On `/customsearch/v1`, add `specstream_speed=fast` to the request. On `/v1/web-search`, add `speed=fast`.
+- Hosted MCP server: `https://api.specstream.ai/mcp`
+- Pay per call with x402 on Base at $2 per 1,000 fast searches: `https://specstream.ai/.well-known/x402`
+- Get a key: https://specstream.ai/signup
 
-Replace `https://www.googleapis.com` (or `https://customsearch.googleapis.com`) with `https://api.specstream.ai` and pass your SpecStream key via `key=`, `X-Goog-Api-Key`, or `Authorization: Bearer`:
+## Start here
+
+- Interactive migrator: https://specstream.ai/tools/google-cse-migrator
+- Comparison with other search APIs: https://specstream.ai/vs
+- [Benchmarks](https://specstream.ai/benchmarks): first on 15 public boards
+- Migration report: https://specstream.ai/blog/google-custom-search-json-api-retirement-2027-migration-benchmark
+
+## The one-line change
+
+Replace `https://www.googleapis.com` with `https://api.specstream.ai`, send your SpecStream key as `key=`, and add `specstream_speed=fast` for the fast tier.
 
 ```bash
 curl -G "https://api.specstream.ai/customsearch/v1" \
   --data-urlencode "key=$SPECSTREAM_API_KEY" \
+  --data-urlencode "specstream_speed=fast" \
   --data-urlencode "q=EU DORA subprocessor reporting rules" \
   --data-urlencode "num=10"
 ```
 
-## Included examples & parity verifier
+## Migration guides and examples, by stack
 
-- `curl/examples.sh` — web search, site-restricted search, date filter, `fields` mask, and `searchType=image`
-- `python/requests_example.py` — standard Python `requests` drop-in
-- `python/langchain_example.py` — migrating LangChain `GoogleSearchAPIWrapper` (8,368 public GitHub files affected)
-- `python/google_api_client_example.py` — pointing `google-api-python-client` at SpecStream
-- `typescript/fetch_example.ts` — Node.js / Edge / browser `fetch` drop-in
-- `typescript/googleapis_example.ts` — migrating `googleapis` customsearch client
-- `go/main.go` — standard `net/http` Go drop-in with strict `pagemap` decoding
-- `benchmark/cse_parity_bench.py` — live JSON schema parity & latency benchmark runner
+Each row links the live guide and the example in this repository. The example is the same code the guide shows.
+
+| Stack | Guide | Example |
+| --- | --- | --- |
+| Python | [migrate/google-cse/python](https://specstream.ai/migrate/google-cse/python) | `stacks/python/search.py` |
+| TypeScript | [migrate/google-cse/typescript](https://specstream.ai/migrate/google-cse/typescript) | `stacks/typescript/search.ts` |
+| Node.js | [migrate/google-cse/nodejs](https://specstream.ai/migrate/google-cse/nodejs) | `stacks/nodejs/search.mjs` |
+| Go | [migrate/google-cse/go](https://specstream.ai/migrate/google-cse/go) | `stacks/go/main.go` |
+| PHP | [migrate/google-cse/php](https://specstream.ai/migrate/google-cse/php) | `stacks/php/search.php` |
+| Ruby | [migrate/google-cse/ruby](https://specstream.ai/migrate/google-cse/ruby) | `stacks/ruby/search.rb` |
+| Java | [migrate/google-cse/java](https://specstream.ai/migrate/google-cse/java) | `stacks/java/Search.java` |
+| C# | [migrate/google-cse/csharp](https://specstream.ai/migrate/google-cse/csharp) | `stacks/csharp/Program.cs` |
+| curl | [migrate/google-cse/curl](https://specstream.ai/migrate/google-cse/curl) | `stacks/curl/search.sh` |
+| LangChain | [migrate/google-cse/langchain](https://specstream.ai/migrate/google-cse/langchain) | `stacks/langchain/tools.py` |
+| LlamaIndex | [migrate/google-cse/llamaindex](https://specstream.ai/migrate/google-cse/llamaindex) | `stacks/llamaindex/tools.py` |
+| Vercel AI SDK | [migrate/google-cse/vercel-ai-sdk](https://specstream.ai/migrate/google-cse/vercel-ai-sdk) | `stacks/vercel-ai-sdk/tools/web-search.ts` |
+| OpenAI Agents SDK | [migrate/google-cse/openai-agents](https://specstream.ai/migrate/google-cse/openai-agents) | `stacks/openai-agents/agent.py` |
+| n8n | [migrate/google-cse/n8n](https://specstream.ai/migrate/google-cse/n8n) | `stacks/n8n/n8n-workflow.json` (import it into n8n) |
+| Cloudflare Workers | [migrate/google-cse/cloudflare-workers](https://specstream.ai/migrate/google-cse/cloudflare-workers) | `stacks/cloudflare-workers/src/index.ts` |
+
+## Other examples in this repository
+
+- `curl/examples.sh`: web search, site-restricted search, date filter, `fields` mask, and `searchType=image`
+- `python/requests_example.py`: a `requests` drop-in
+- `python/langchain_example.py`: the LangChain `GoogleSearchAPIWrapper` replacement
+- `python/google_api_client_example.py`: `google-api-python-client` pointed at SpecStream
+- `typescript/fetch_example.ts`: a Node.js, Edge or browser `fetch` drop-in
+- `typescript/googleapis_example.ts`: the `googleapis` customsearch client
+- `go/main.go`: a `net/http` drop-in with strict `pagemap` decoding
+- `benchmark/cse_parity_bench.py`: a JSON schema parity and latency runner for both APIs
 
 ## Get an API key
 
-Sign up at https://specstream.ai/workspace ($2 free credit, no card required, covers 2,000 `/customsearch/v1` searches).
+Sign up at https://specstream.ai/signup. The $2 of free credit needs no card and covers 2,000 fast searches.
 
 ## License
 
