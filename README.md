@@ -18,8 +18,11 @@ Google's Custom Search JSON API shuts down on January 1, 2027. This repository h
 ## Start here
 
 - Interactive migrator: https://specstream.ai/tools/google-cse-migrator
+- Command line migrator: `pip install google-cse-migrator` ([PyPI](https://pypi.org/project/google-cse-migrator/)) or `npx @specstream/google-cse-migrator .` ([npm](https://www.npmjs.com/package/@specstream/google-cse-migrator))
+- Token tax calculator: https://specstream.ai/tools/token-tax-calculator
+- $49 once for 80,000 fast searches that never expire: https://specstream.ai/deals
 - Comparison with other search APIs: https://specstream.ai/vs
-- [Benchmarks](https://specstream.ai/benchmarks): first on 15 public boards
+- [Benchmarks](https://specstream.ai/benchmarks): #1 on WideSearch and 99 on SimpleQA Verified
 - Migration report: https://specstream.ai/blog/google-custom-search-json-api-retirement-2027-migration-benchmark
 
 ## The one-line change
